@@ -42,7 +42,7 @@ def ensure_tables(conn):
     conn.commit()
 
 def load_matches(minio_client, conn, season, ingested_at):
-    key = f"/api-football-data/matches/season={season}/ingested_at={ingested_at}/matches.json"
+    key = f"api-football-data/matches/season={season}/ingested_at={ingested_at}/matches.json"
     data = read_json(minio_client, BUCKET, key)
     rows = []
     for m in data.get("matches", []):
@@ -70,7 +70,7 @@ def load_matches(minio_client, conn, season, ingested_at):
     logger.info("raw.matches: %d linhas (season: %d)", len(rows), season)
 
 def load_teams(minio_client, conn, season, ingested_at):
-    key = f"/api-football-data/times/season={season}/ingested_at={ingested_at}/times.json"
+    key = f"api-football-data/times/season={season}/ingested_at={ingested_at}/times.json"
     data = read_json(minio_client, BUCKET, key)
     rows = []
     for t in data.get("teams", {}):

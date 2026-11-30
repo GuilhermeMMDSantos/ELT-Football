@@ -3,8 +3,9 @@ import logging
 from minio_client import get_minio_client, ensure_bucket_exists, upload_csv
 from datetime import datetime, timezone
 import time
+import os
 
-BASE_URL = "https://www.football-data.co.uk/mmz4281"
+BASE_URL = os.environ['FOOTBALL_DATA_CSV_URL']
 SEASONS = [2425, 2526]
 BUCKET = "raw"
 DIVISION = "E0" #para premier league

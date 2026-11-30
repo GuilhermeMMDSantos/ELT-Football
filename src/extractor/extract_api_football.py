@@ -6,7 +6,7 @@ from datetime import datetime, timezone
 from minio_client import get_minio_client, ensure_bucket_exist, upload_json
 
 MAX_RETRIES = 3
-BASE_URL = "https://api.football-data.org/v4"
+BASE_URL = os.environ['FOOTBALL_DATA_API_URL']
 SEASONS = [2024, 2025] #na api 2024 é epoca 2024/2025 e 2025 é epoca 2025/2026
 COMPETITION = "PL"
 BUCKET = "raw"
@@ -48,12 +48,12 @@ def run():
         logger.info("extraindo a época %d...", season)
 
         matches = get_api_content(f"{BASE_URL}/competitions/{COMPETITION}/matches?season={season}", token)
-        upload_json(client, BUCKET, f"/api-football-data/matches/season={season}/ingested_at={ingested_at}/matches.json", matches)
+        upload_json(client, BUCKET, f"api-football-data/matches/season={season}/ingested_at={ingested_at}/matches.json", matches)
 
         time.sleep(SECONDS_BETWEEN_CALLS)
 
         teams = get_api_content(f"{BASE_URL}/competitions/{COMPETITION}/teams?season={season}", token)
-        upload_json(client, BUCKET, f"/api-football-data/times/season={season}/ingested_at={ingested_at}/times.json", teams)
+        upload_json(client, BUCKET, f"api-football-data/times/season={season}/ingested_at={ingested_at}/times.json", teams)
 
         time.sleep(SECONDS_BETWEEN_CALLS)
 
