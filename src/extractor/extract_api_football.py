@@ -3,7 +3,7 @@ import logging
 import time
 import os
 from datetime import datetime, timezone
-from minio_client import get_minio_client, ensure_bucket_exist, upload_json
+from s3_client import wait_for_s3, get_s3_client, ensure_bucket_exist, upload_json
 
 MAX_RETRIES = 3
 BASE_URL = os.environ['FOOTBALL_DATA_API_URL']
@@ -40,7 +40,8 @@ def get_api_content(url: str, token: str):
 def run():
     token = os.environ["FOOTBALL_DATA_API_TOKEN"]
     ingested_at = datetime.now(timezone.utc).strftime("%Y-%m-%d")
-    client = get_minio_client()
+    client = get_s3_client()
+    wait_for_s3(client)
     ensure_bucket_exist(client, BUCKET)
 
     for season in SEASONS:

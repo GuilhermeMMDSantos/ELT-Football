@@ -1,7 +1,8 @@
 include .env
 DOCKER_COMPOSE=docker compose -f docker-compose.yml
+DHI_REGISTRY = dhi.io
 
-all: 
+all:
 	mkdir -p ./data/postgresql
 	mkdir -p ./data/seaweedfs
 	mkdir -p ./secrets/
@@ -14,4 +15,4 @@ up:
 down:
 	$(DOCKER_COMPOSE) down
 
-.PHONY: all up down
+.PHONY: init docker-login up down

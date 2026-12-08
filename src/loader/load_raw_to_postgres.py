@@ -8,7 +8,7 @@ import json
 import pandas as pd
 import io
 
-from minio_client import get_minio_client, read_json, read_bytes
+from s3_client import wait_for_s3, get_s3_client, read_json, read_bytes
 
 from queries import UPSERT_MATCHES, UPSERT_TEAMS, UPSERT_CSV_MATCHES
 
@@ -120,16 +120,18 @@ def load_matches_csv(minio_client, conn, season, ingested_at):
 
 def run(ingested_at):
 
-    minio_client = get_minio_client()
+    s3_client = get_s3_client()
+    wait_for_s3(s3_client)
+    
     conn = connect()
 
     try:
         ensure_tables(conn)
         for season in SEASON:
-            load_matches(minio_client, conn, season, ingested_at)
-            load_teams(minio_client, conn, season, ingested_at)
+            load_matches(s3_client, conn, season, ingested_at)
+            load_teams(s3_client, conn, season, ingested_at)
         for season_code in SEASON_CODE:
-            load_matches_csv(minio_client, conn, season_code, ingested_at)
+            load_matches_csv(s3_client, conn, season_code, ingested_at)
     finally:
         conn.close()
     logger.info("load completa")

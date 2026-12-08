@@ -3,13 +3,40 @@ import boto3
 import loggin
 import json
 import io
+import time
 
-from botocore.exceptions import ClientError
+from botocore.exceptions import (
+ClientError, 
+ConnectionError, 
+ConnectionTimeoutError, 
+EndpointConnectionError,
+ReadTimeOutError
+)
+
+from botocore.config import Config
 
 logger = loggin.getLogger(__name__)
 
+def wait_for_s3(client, attempts=10):
+    for attempt in range(1, attempts + 1):
+        try:
+          client.list_buckets()
+          logger.info("S3 service is available")
+          return
+        except (
+                ConnectionError, 
+                ConnectionTimeoutError, 
+                EndpointConnectionError,
+                ReadTimeOutError
+                ):
+          if attempt == attempts:
+            raise
+          delay = min(2 ** (attempt - 1), 10)
+          logger.warning("S3 service ainda não está disponível ainda. Nova tentantiva em %ds (%d/%d)", delay, attempt, attempts)
+          time.sleep(delay)
+
 def get_s3_client():
-    S3_ENDPOINT = so.environ['S3_ENDPOINT']
+    S3_ENDPOINT = os.environ['S3_ENDPOINT']
     return boto3.client(
         "s3",
         endpoint_url=os.environ["S3_ENDPOINT"],
@@ -22,7 +49,11 @@ def get_s3_client():
 def ensure_bucket_exist(client, bucket: str):
     try:
         client.head_bucket(Bucket=bucket)
-    except ClientError:
+    except ClientError as client_error:
+        error_code = client_error.response.get("Error", {}).get("Code")
+        bucket_missing = error_code in {"404", "NoSuchBucket", "NotFound"}
+        if not bucket_missing:
+            raise
         logger.info("bucket '%s' nao existe. criando...", bucket)
         client.create_bucket(Bucket=bucket)
 

@@ -7,6 +7,11 @@ services:
       POSTGRES_USER: ${POSTGRES_USER}
       POSTGRES_PASSWORD_FILE: /run/secrets/db_password
       POSTGRES_DB: ${POSTGRES_DB}
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
     ports:
       - "5432:5432"
     volumes:
@@ -17,7 +22,7 @@ services:
       - data_eng_network
 
   seaweedfs:
-    image: chrislusf/seaweedfs:4.55-debian13
+    image: chrislusf/seaweedfs@sha256:7ca46aeae2f223b37e5d91593c17ab37738eec6df6ab69b48a0487f7643342b9
     command: server -dir=/data -s3 -s3.config=/etc/seaweedfs/s3.json
     ports:
       - "8333:8333"
@@ -77,8 +82,10 @@ services:
     secrets:
       - db_password
     depends_on:
-      - seaweedfs
-      - postgres
+      seaweedfs:
+        condition: service_started
+      postgres:
+        condition: service_healthy
     networks:
       - data_eng_network
     
