@@ -1,6 +1,6 @@
 import os
 import boto3
-import loggin
+import logging
 import json
 import io
 import time
@@ -15,7 +15,7 @@ ReadTimeOutError
 
 from botocore.config import Config
 
-logger = loggin.getLogger(__name__)
+logger = logging.getLogger(__name__)
 
 def wait_for_s3(client, attempts=10):
     for attempt in range(1, attempts + 1):
@@ -56,12 +56,6 @@ def ensure_bucket_exist(client, bucket: str):
             raise
         logger.info("bucket '%s' nao existe. criando...", bucket)
         client.create_bucket(Bucket=bucket)
-
-def upload_json(client, bucket:str, key:str, payload:dict):
-    body = json.dumps(payload, ensure_ascii=False, indent=2).encode("utf-8")
-    client.put_object(Bucket=bucket, Key=key, Body=io.BytesIO(body), ContentType="application/json")
-    logger.info("Gravado s3://%s/%s (%d bytes) ", bucket, key, len(body))
-
 
 def upload_csv(minio_client, bucket:str, key:str, content: bytes, content_type:str):
     minio_client.put_object(Bucket=bucket, Key=key, Body=io.BytesIO(content), ContentType=content_type)

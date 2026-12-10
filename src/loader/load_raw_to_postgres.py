@@ -70,7 +70,7 @@ def load_matches(minio_client, conn, season, ingested_at):
     logger.info("raw.matches: %d linhas (season: %d)", len(rows), season)
 
 def load_teams(minio_client, conn, season, ingested_at):
-    key = f"api-football-data/times/season={season}/ingested_at={ingested_at}/times.json"
+    key = f"api-football-data/teams/season={season}/ingested_at={ingested_at}/teams.json"
     data = read_json(minio_client, BUCKET, key)
     rows = []
     for t in data.get("teams", {}):

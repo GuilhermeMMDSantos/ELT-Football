@@ -54,7 +54,7 @@ def run():
         time.sleep(SECONDS_BETWEEN_CALLS)
 
         teams = get_api_content(f"{BASE_URL}/competitions/{COMPETITION}/teams?season={season}", token)
-        upload_json(client, BUCKET, f"api-football-data/times/season={season}/ingested_at={ingested_at}/times.json", teams)
+        upload_json(client, BUCKET, f"api-football-data/teams/season={season}/ingested_at={ingested_at}/teams.json", teams)
 
         time.sleep(SECONDS_BETWEEN_CALLS)
 
