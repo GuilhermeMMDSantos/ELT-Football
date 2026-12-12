@@ -8,9 +8,9 @@ import time
 from botocore.exceptions import (
 ClientError, 
 ConnectionError, 
-ConnectionTimeoutError, 
+ConnectTimeoutError, 
 EndpointConnectionError,
-ReadTimeOutError
+ReadTimeoutError
 )
 
 from botocore.config import Config
@@ -25,9 +25,9 @@ def wait_for_s3(client, attempts=10):
           return
         except (
                 ConnectionError, 
-                ConnectionTimeoutError, 
+                ConnectTimeoutError, 
                 EndpointConnectionError,
-                ReadTimeOutError
+                ReadTimeoutError
                 ):
           if attempt == attempts:
             raise
