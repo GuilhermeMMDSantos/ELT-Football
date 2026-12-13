@@ -17,4 +17,10 @@ init:
 down:
 	$(DOCKER_COMPOSE) down
 
-.PHONY: init docker-login up down
+clean:
+	sudo rm -rf ./data/postgresql
+	sudo rm -rf ./data/seaweedfs
+	sudo rm -rf ./secrets/
+	$(DOCKER_COMPOSE) down -v
+
+.PHONY: init docker-login up down clean
