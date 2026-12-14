@@ -7,8 +7,8 @@ from s3_client import wait_for_s3, get_s3_client, ensure_bucket_exist, upload_js
 
 MAX_RETRIES = 3
 BASE_URL = os.environ['FOOTBALL_DATA_API_URL']
-SEASONS = [2024, 2025] #na api 2024 é epoca 2024/2025 e 2025 é epoca 2025/2026
-COMPETITION = "PL"
+SEASONS = [2024] #na api 2024 é epoca 2024/2025 e 2025 é epoca 2025/2026
+COMPETITION = 39
 BUCKET = "raw"
 SECONDS_BETWEEN_CALLS = 6
 
@@ -19,7 +19,7 @@ logger = logging.getLogger(__name__)
 def get_api_content(url: str, token: str):
 
     header = {
-        'X-Auth-Token': token
+        'x-apisports-key': token
     }
     for i in range(1, MAX_RETRIES + 1):
         response = requests.get(url, headers=header, timeout=30)
@@ -48,12 +48,12 @@ def run():
 
         logger.info("extraindo a época %d...", season)
 
-        matches = get_api_content(f"{BASE_URL}/competitions/{COMPETITION}/matches?season={season}", token)
+        matches = get_api_content(f"{BASE_URL}/fixtures?league={COMPETITION}&season={season}", token)
         upload_json(client, BUCKET, f"api-football-data/matches/season={season}/ingested_at={ingested_at}/matches.json", matches)
 
         time.sleep(SECONDS_BETWEEN_CALLS)
 
-        teams = get_api_content(f"{BASE_URL}/competitions/{COMPETITION}/teams?season={season}", token)
+        teams = get_api_content(f"{BASE_URL}/teams?league={COMPETITION}&season={season}", token)
         upload_json(client, BUCKET, f"api-football-data/teams/season={season}/ingested_at={ingested_at}/teams.json", teams)
 
         time.sleep(SECONDS_BETWEEN_CALLS)

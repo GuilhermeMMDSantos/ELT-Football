@@ -13,7 +13,7 @@ from s3_client import wait_for_s3, get_s3_client, read_json, read_bytes
 from queries import UPSERT_MATCHES, UPSERT_TEAMS, UPSERT_CSV_MATCHES
 
 BUCKET = "raw"
-SEASON = [2024, 2025]
+SEASON = [2024]
 SEASON_CODE = [2425, 2526]
 DIVISION = "E0"
 
@@ -116,7 +116,48 @@ def load_matches_csv(minio_client, conn, season, ingested_at):
     conn.commit()
     logger.info("raw.matches_csv: %d linhas (season %d) ", len(rows), season)
 
+def get_winner(teams:dict)->str:
+    if (teams.get("home").get("winner") == "true"):
+        return "home"
+    elif (teams.get("away").get("winner") == "true"):
+        return "away"
+    else:
+        return "draw"
 
+def load_matches_tmp(minio_client, conn, season, ingested_at):
+    key = f"api-football-data/teams/season={season}/ingested_at={ingested_at}/teams.json"
+    data = read_json(minio_client, BUCKET, key)
+    rows = []
+    for partida in data.get("response", []):
+        print(partida)
+        print("........................................................")
+        head_partida = partida.get("fixture")
+        head_partida_status = head_partida.get("status")
+        teams = partida.get("teams")
+        teams_home = teams.get("home")
+        teams_away = teams.get("away")
+        score = partida.get("score")
+        score_fulltime = score.get("fulltime")
+        rows.append((
+            head_partida.get("id"),
+            season,
+            head_partida.get("date"),
+            head_partida.get("timestamp"),
+            head_partida_status.get("short"),
+            teams_home.get("id"),
+            teams_home.get("name"),
+            teams_away.get("id"),
+            teams_away.get("name"),
+            score_fulltime.get("home"),
+            score_fulltime.get("away"),
+            get_winner(teams),
+            json.dumps(partida),
+            ingested_at
+        ))
+    with conn.cursor() as cur:
+        psycopg2.extras.execute_values(cur, UPSERT_MATCHES, rows)
+    conn.commit()
+    logger.info("raw.matches: %d linhas (season: %d)", len(rows), season)
 
 def run(ingested_at):
 
@@ -128,15 +169,13 @@ def run(ingested_at):
     try:
         ensure_tables(conn)
         for season in SEASON:
-            load_matches(s3_client, conn, season, ingested_at)
-            load_teams(s3_client, conn, season, ingested_at)
-        for season_code in SEASON_CODE:
-            load_matches_csv(s3_client, conn, season_code, ingested_at)
+            load_matches_tmp(s3_client, conn, season, ingested_at)
+ #           load_teams(s3_client, conn, season, ingested_at)
+  #      for season_code in SEASON_CODE:
+  #          load_matches_csv(s3_client, conn, season_code, ingested_at)
     finally:
         conn.close()
     logger.info("load completa")
-
-
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
