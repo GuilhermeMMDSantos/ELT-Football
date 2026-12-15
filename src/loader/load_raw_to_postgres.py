@@ -117,20 +117,18 @@ def load_matches_csv(minio_client, conn, season, ingested_at):
     logger.info("raw.matches_csv: %d linhas (season %d) ", len(rows), season)
 
 def get_winner(teams:dict)->str:
-    if (teams.get("home").get("winner") == "true"):
+    if (bool(teams.get("home").get("winner"))):
         return "home"
-    elif (teams.get("away").get("winner") == "true"):
+    elif (bool(teams.get("away").get("winner"))):
         return "away"
     else:
         return "draw"
 
 def load_matches_tmp(minio_client, conn, season, ingested_at):
-    key = f"api-football-data/teams/season={season}/ingested_at={ingested_at}/teams.json"
+    key = f"api-football-data/matches/season={season}/ingested_at={ingested_at}/matches.json"
     data = read_json(minio_client, BUCKET, key)
     rows = []
     for partida in data.get("response", []):
-        print(partida)
-        print("........................................................")
         head_partida = partida.get("fixture")
         head_partida_status = head_partida.get("status")
         teams = partida.get("teams")
@@ -141,8 +139,8 @@ def load_matches_tmp(minio_client, conn, season, ingested_at):
         rows.append((
             head_partida.get("id"),
             season,
-            head_partida.get("date"),
             head_partida.get("timestamp"),
+            head_partida.get("date"),
             head_partida_status.get("short"),
             teams_home.get("id"),
             teams_home.get("name"),

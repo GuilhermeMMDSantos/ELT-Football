@@ -3,7 +3,7 @@ CREATE SCHEMA IF NOT EXISTS raw;
 CREATE TABLE IF NOT EXISTS raw.matches (
     match_id        BIGINT PRIMARY KEY,
     season          INT NOT NULL,
-    matchday        INT,
+    matchday        BIGINT,
     utc_date        TIMESTAMPTZ,
     status          TEXT,
     home_team_id    INT,
